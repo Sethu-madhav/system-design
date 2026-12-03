@@ -1,5 +1,5 @@
 import { describe, expect, test } from "vitest"
-import { curriculum } from "./curriculum"
+import { curriculum } from "./index"
 import { SOURCES } from "./sources"
 import { lintLayout } from "@/scene/layout"
 

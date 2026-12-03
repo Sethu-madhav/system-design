@@ -1,9 +1,23 @@
 import { expect, gotoReady, test } from "./fixtures"
-import { AVAILABILITY_CORRECT, CONSISTENCY_CORRECT, LATENCY_CORRECT, SCALING_CORRECT, SYSTEM_DESIGN_CORRECT, passQuiz } from "./helpers"
+import { curriculum } from "./curriculum"
+import { passQuiz } from "./helpers"
+
+const slugs = curriculum.flat.map((lesson) => lesson.slug)
+const total = slugs.length
 
 const lessonPath = "/#/learn/load-balancer"
 const lessonMark = (page: import("@playwright/test").Page) =>
   page.getByTestId("sidebar").locator('[data-testid="lesson-status"][data-slug="load-balancer"]')
+
+async function seedDone(page: import("@playwright/test").Page, notDone: readonly string[]) {
+  const passed = { correct: 1, total: 1, at: 1 }
+  const lessons = Object.fromEntries(
+    slugs.filter((slug) => !notDone.includes(slug)).map((slug) => [slug, { openedAt: 1, bestQuiz: passed, lastQuiz: passed }]),
+  )
+  await page.evaluate((doc) => localStorage.setItem("sd.progress", JSON.stringify(doc)), { v: 1, lessons })
+  await page.reload()
+  await page.locator("#root > *").first().waitFor()
+}
 
 test("pass the quiz, reload, the sidebar shows a check for Load balancer", async ({ page }) => {
   await gotoReady(page, lessonPath)
@@ -16,51 +30,28 @@ test("pass the quiz, reload, the sidebar shows a check for Load balancer", async
 
 test("home Continue card points at the first not-done lesson", async ({ page }) => {
   await gotoReady(page, "/#/")
-  await expect(page.getByTestId("progress-count")).toHaveText("0 of 6 lessons done")
+  const count = page.getByTestId("progress-count")
   const next = page.getByTestId("next-lesson")
-  await expect(next).toHaveAttribute("href", "#/learn/what-system-design-is")
+  await expect(count).toHaveText(`0 of ${total} lessons done`)
+  await expect(next).toHaveAttribute("href", `#/learn/${slugs[0]}`)
   await expect(next).toHaveAttribute("data-status", "new")
   await expect(next).toContainText("Start here")
-  await gotoReady(page, "/#/learn/what-system-design-is")
+  await gotoReady(page, `/#/learn/${slugs[0]}`)
   await gotoReady(page, "/#/")
   await expect(next).toHaveAttribute("data-status", "started")
   await expect(next).toContainText("Continue")
-  await gotoReady(page, "/#/learn/what-system-design-is")
-  await passQuiz(page, SYSTEM_DESIGN_CORRECT)
-  await gotoReady(page, "/#/")
-  await expect(page.getByTestId("progress-count")).toHaveText("1 of 6 lessons done")
-  await expect(next).toHaveAttribute("href", "#/learn/latency-and-throughput")
+  await seedDone(page, [slugs[1], slugs[total - 1]])
+  await expect(count).toHaveText(`${total - 2} of ${total} lessons done`)
+  await expect(next).toHaveAttribute("href", `#/learn/${slugs[1]}`)
   await expect(next).toHaveAttribute("data-status", "new")
-  await gotoReady(page, "/#/learn/latency-and-throughput")
-  await passQuiz(page, LATENCY_CORRECT)
-  await gotoReady(page, "/#/")
-  await expect(page.getByTestId("progress-count")).toHaveText("2 of 6 lessons done")
-  await expect(next).toHaveAttribute("href", "#/learn/scaling-up-and-out")
+  await seedDone(page, [slugs[total - 1]])
+  await expect(count).toHaveText(`${total - 1} of ${total} lessons done`)
+  await expect(next).toHaveAttribute("href", `#/learn/${slugs[total - 1]}`)
   await expect(next).toHaveAttribute("data-status", "new")
-  await gotoReady(page, "/#/learn/scaling-up-and-out")
-  await passQuiz(page, SCALING_CORRECT)
-  await gotoReady(page, "/#/")
-  await expect(page.getByTestId("progress-count")).toHaveText("3 of 6 lessons done")
-  await expect(next).toHaveAttribute("href", "#/learn/availability")
-  await expect(next).toHaveAttribute("data-status", "new")
-  await gotoReady(page, "/#/learn/availability")
-  await passQuiz(page, AVAILABILITY_CORRECT)
-  await gotoReady(page, "/#/")
-  await expect(page.getByTestId("progress-count")).toHaveText("4 of 6 lessons done")
-  await expect(next).toHaveAttribute("href", "#/learn/consistency-and-partitions")
-  await expect(next).toHaveAttribute("data-status", "new")
-  await gotoReady(page, "/#/learn/consistency-and-partitions")
-  await passQuiz(page, CONSISTENCY_CORRECT)
-  await gotoReady(page, "/#/")
-  await expect(page.getByTestId("progress-count")).toHaveText("5 of 6 lessons done")
-  await expect(next).toHaveAttribute("href", "#/learn/load-balancer")
-  await expect(next).toHaveAttribute("data-status", "new")
-  await gotoReady(page, lessonPath)
-  await passQuiz(page)
-  await gotoReady(page, "/#/")
-  await expect(page.getByTestId("next-lesson")).toHaveCount(0)
+  await seedDone(page, [])
+  await expect(next).toHaveCount(0)
   await expect(page.getByTestId("all-done")).toBeVisible()
-  await expect(page.getByTestId("progress-count")).toHaveText("6 of 6 lessons done")
+  await expect(count).toHaveText(`${total} of ${total} lessons done`)
 })
 
 test("Reset progress clears marks", async ({ page }) => {
@@ -73,7 +64,7 @@ test("Reset progress clears marks", async ({ page }) => {
   await page.getByRole("button", { name: "Reset progress" }).click()
   await page.getByRole("button", { name: "Reset", exact: true }).click()
   await expect(lessonMark(page)).toHaveAttribute("data-status", "new")
-  await expect(page.getByTestId("progress-count")).toHaveText("0 of 6 lessons done")
+  await expect(page.getByTestId("progress-count")).toHaveText(`0 of ${total} lessons done`)
   expect(await page.evaluate(() => localStorage.getItem("sd.progress"))).toBe(null)
   await gotoReady(page, "/#/")
   await expect(lessonMark(page)).toHaveAttribute("data-status", "new")

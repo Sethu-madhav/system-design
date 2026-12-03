@@ -1,12 +1,15 @@
 import AxeBuilder from "@axe-core/playwright"
+import { curriculum } from "./curriculum"
 import { expect, gotoReady, test } from "./fixtures"
 
+const pages = ["/#/", ...curriculum.flat.map((lesson) => `/#/learn/${lesson.slug}`)]
+
 for (const theme of ["light", "dark"] as const) {
-  test(`axe finds no serious violations on home and lesson in the ${theme} theme`, async ({ page }) => {
-    await page.addInitScript((value) => localStorage.setItem("theme", value), theme)
-    const violations: string[] = []
-    for (const size of [{ width: 1280, height: 720 }, { width: 390, height: 844 }]) {
-      for (const path of ["/#/", "/#/learn/load-balancer", "/#/learn/what-system-design-is", "/#/learn/latency-and-throughput", "/#/learn/scaling-up-and-out"]) {
+  for (const path of pages) {
+    test(`axe finds no serious violations on ${path} in the ${theme} theme`, async ({ page }) => {
+      await page.addInitScript((value) => localStorage.setItem("theme", value), theme)
+      const violations: string[] = []
+      for (const size of [{ width: 1280, height: 720 }, { width: 390, height: 844 }]) {
         await page.setViewportSize(size)
         await gotoReady(page, path)
         await expect(page.locator("html")).toHaveClass(new RegExp(`\\b${theme}\\b`))
@@ -17,9 +20,9 @@ for (const theme of ["light", "dark"] as const) {
           }
         }
       }
-    }
-    expect(violations).toEqual([])
-  })
+      expect(violations).toEqual([])
+    })
+  }
 }
 
 test("at 390x844 the sidebar opens from a menu button and the stage fits without horizontal page scroll", async ({ page }) => {

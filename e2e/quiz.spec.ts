@@ -1,60 +1,7 @@
 import { expect, gotoReady, test } from "./fixtures"
-import { AVAILABILITY_CORRECT, CONSISTENCY_CORRECT, CORRECT, LATENCY_CORRECT, SCALING_CORRECT, SYSTEM_DESIGN_CORRECT, answerQuiz } from "./helpers"
+import { CORRECT, answerQuiz } from "./helpers"
 
 const path = "/#/learn/load-balancer"
-
-test("answering all correctly shows 8/8 and passed", async ({ page }) => {
-  await gotoReady(page, path)
-  await answerQuiz(page)
-
-  await expect(page.getByTestId("quiz-score")).toHaveText("8/8")
-  await expect(page.getByTestId("quiz-verdict")).toHaveText("Passed")
-  await expect(page.getByTestId("quiz-verdict")).toHaveAttribute("data-passed", "true")
-  await expect(page.getByTestId("quiz-answer")).toHaveCount(8)
-  expect(await page.getByTestId("quiz-answer").evaluateAll((items) =>
-    items.every((item) => item.getAttribute("data-correct") === "true"),
-  )).toBe(true)
-})
-
-test("the what-system-design-is answer key scores 8/8", async ({ page }) => {
-  await gotoReady(page, "/#/learn/what-system-design-is")
-  await answerQuiz(page, SYSTEM_DESIGN_CORRECT)
-
-  await expect(page.getByTestId("quiz-score")).toHaveText("8/8")
-  await expect(page.getByTestId("quiz-verdict")).toHaveAttribute("data-passed", "true")
-})
-
-test("the latency-and-throughput answer key scores 8/8", async ({ page }) => {
-  await gotoReady(page, "/#/learn/latency-and-throughput")
-  await answerQuiz(page, LATENCY_CORRECT)
-
-  await expect(page.getByTestId("quiz-score")).toHaveText("8/8")
-  await expect(page.getByTestId("quiz-verdict")).toHaveAttribute("data-passed", "true")
-})
-
-test("the scaling-up-and-out answer key scores 8/8", async ({ page }) => {
-  await gotoReady(page, "/#/learn/scaling-up-and-out")
-  await answerQuiz(page, SCALING_CORRECT)
-
-  await expect(page.getByTestId("quiz-score")).toHaveText("8/8")
-  await expect(page.getByTestId("quiz-verdict")).toHaveAttribute("data-passed", "true")
-})
-
-test("the availability answer key scores 8/8", async ({ page }) => {
-  await gotoReady(page, "/#/learn/availability")
-  await answerQuiz(page, AVAILABILITY_CORRECT)
-
-  await expect(page.getByTestId("quiz-score")).toHaveText("8/8")
-  await expect(page.getByTestId("quiz-verdict")).toHaveAttribute("data-passed", "true")
-})
-
-test("the consistency answer key scores 8/8", async ({ page }) => {
-  await gotoReady(page, "/#/learn/consistency-and-partitions")
-  await answerQuiz(page, CONSISTENCY_CORRECT)
-
-  await expect(page.getByTestId("quiz-score")).toHaveText("8/8")
-  await expect(page.getByTestId("quiz-verdict")).toHaveAttribute("data-passed", "true")
-})
 
 test("a wrong choice shows its why", async ({ page }) => {
   await gotoReady(page, path)

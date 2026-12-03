@@ -1,4 +1,11 @@
-export { curriculum, neighbors, TRACKS } from "./curriculum"
+import { buildCurriculum } from "./curriculum"
+import type { LessonDraft } from "./lesson"
+
+export const curriculum = buildCurriculum(
+  import.meta.glob<{ readonly default: LessonDraft }>("./lessons/*/lesson.ts", { eager: true }),
+)
+
+export { neighbors, TRACKS } from "./curriculum"
 export type { Curriculum, Neighbors, Track, TrackId } from "./curriculum"
 export type { Lesson } from "./lesson"
 export type { Prose, Block, Inline } from "./prose"
