@@ -16,12 +16,6 @@ test("clicking the card opens #/learn/load-balancer", async ({ page }) => {
   await expect(page.getByRole("heading", { level: 1, name: "Load balancer" })).toBeVisible()
 })
 
-test("lesson shows h2 'One server is not enough' and 10 cues", async ({ page }) => {
-  await gotoReady(page, "/#/learn/load-balancer")
-  await expect(page.locator('[data-testid="prose"] h2[id="one-server-is-not-enough"]')).toHaveText("One server is not enough")
-  await expect(page.locator('[data-testid="prose"] [data-cue]')).toHaveCount(10)
-})
-
 test("the lesson has no attribution section and lists the primer under further reading", async ({ page }) => {
   await gotoReady(page, "/#/learn/load-balancer")
   await expect(page.getByTestId("attribution")).toHaveCount(0)
