@@ -39,7 +39,7 @@ function findViolations(files: readonly FileText[]): string[] {
   for (const file of files) {
     const fileModule = moduleOf(file.path)
     const isTest = file.path.endsWith(".test.ts")
-    const isLesson = file.path.startsWith("src/content/lessons/")
+    const isLesson = file.path.startsWith("src/content/lessons/") && !isTest
 
     const imports = ts.preProcessFile(file.text, true, true).importedFiles.map((f) => f.fileName)
 
