@@ -90,7 +90,3 @@ export function neighbors(curriculum: Curriculum, slug: string): Neighbors {
     ...(next === undefined ? {} : { next }),
   }
 }
-
-export const curriculum = buildCurriculum(
-  import.meta.glob<{ readonly default: LessonDraft }>("./lessons/*/lesson.ts", { eager: true }),
-)
