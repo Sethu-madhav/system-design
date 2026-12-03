@@ -19,7 +19,7 @@ const profiles = figure({
   users: { kind: "mobile", label: "10 million users", at: [0, 0] },
   db: { kind: "db", label: "Profiles", at: [2, 0] },
   memory: { kind: "cache", label: "One server's memory", at: [4, 0] },
-}, "10 million profiles of about 1 KB each make about 10 GB. A server's memory holds tens or hundreds of GB, so all of them fit in one.", (s) => [
+}, "10 million profiles of about 1 KB each make about 10 GB, which fits in one server's memory.", (s) => [
   s.send("users", "db"),
   s.send("db", "memory", "copy", "data"),
   s.note("db", "about 10 GB"),
@@ -33,7 +33,7 @@ const fiveTimes = figure({
   near: { kind: "server", label: "Machine nearby", at: [3, 4] },
   disk: { kind: "storage", label: "Spinning disk", at: [6, 0] },
   far: { kind: "internet", label: "Other continent", at: [6, 4] },
-}, "The 5 times to remember. Each one is rough, and the notes run from 100 ns to 150 ms.", (s) => [
+}, "The 5 times to remember, from 100 ns to 150 ms.", (s) => [
   s.send("app", "memory"),
   s.send("app", "ssd"),
   s.send("app", "near"),
@@ -50,7 +50,7 @@ const oceanTrip = figure({
   west: { kind: "client", label: "California", at: [0, 0] },
   fiber: { kind: "internet", label: "Ocean fiber", at: [3, 0] },
   east: { kind: "server", label: "Netherlands", at: [6, 0] },
-}, "California to the Netherlands and back is about 18,000 km. Light in fiber needs at least about 90 ms for that, and real routes take about 150 ms.", (s) => [
+}, "California to the Netherlands and back is about 18,000 km. Light in fiber needs at least 90 ms for that. Real routes take about 150 ms.", (s) => [
   s.send("west", "fiber"),
   s.send("fiber", "east"),
   s.send("east", "fiber", "reply", "response"),
@@ -75,7 +75,7 @@ const timeout = figure({
   server: { kind: "server", label: "App server", at: [0, 1] },
   cache: { kind: "cache", label: "Cache", at: [3, 0] },
   db: { kind: "db", label: "Database", at: [3, 2] },
-}, "The cache usually answers in about 1 ms. When it has not answered after 10 ms, the app stops waiting and reads from the database instead.", (s) => [
+}, "The cache usually answers in about 1 ms. After 10 ms with no answer, the app reads from the database instead.", (s) => [
   s.send("server", "cache", "get"),
   s.note("cache", "no answer after 10 ms"),
   s.send("server", "db", "query"),
@@ -87,7 +87,7 @@ const facebook = figure({
   memcache: { kind: "cache", label: "Memcache servers", at: [3, 0] },
   replica: { kind: "db", label: "Database copy", at: [3, 2] },
   main: { kind: "db", label: "Main databases", at: [6, 1] },
-}, "One Facebook region in 2013. Web servers fetch many items from memcache at once, in batches of about 24 keys. A miss reads from the region's own database copy. Writes go to the main databases in one other region, which copy changes back to every region.", (s) => [
+}, "One Facebook region in 2013. Web servers fetch from memcache in batches of about 24 keys and read misses from the region's database copy. Writes go to the main databases in another region.", (s) => [
   s.send("web", "memcache", "24 keys"),
   s.send("memcache", "web", "values", "data"),
   s.send("web", "replica", "miss"),
@@ -103,7 +103,7 @@ const reviewPlan = figure({
   cache: { kind: "cache", label: "Cache", at: [4, 0] },
   db: { kind: "db", label: "Database", at: [4, 2] },
   far: { kind: "storage", label: "Far storage", at: [6, 1] },
-}, "The plan for the small app. A copy of the far file lives in the cache, and the page asks the cache for everything in one batch. The page drops from 151 ms to about 2 ms.", (s) => [
+}, "The plan for the small app. The cache keeps a copy of the far file, and the page reads everything from it in one batch. The page takes about 2 ms.", (s) => [
   s.send("far", "cache", "copy", "data"),
   s.send("phone", "server", "GET /page"),
   s.send("server", "cache", "one batch"),
@@ -231,27 +231,38 @@ export default defineLesson({
 
     You can answer that before you run anything, if you know roughly how
     long each kind of read takes. This chapter turns a product description
-    into numbers that pick a design. This first lesson gives the numbers
-    the rest of the chapter uses. It ends with Facebook's cache, where one
+    into numbers that pick a design, and this lesson gives the numbers it
+    uses. It ends with Facebook's cache, where one
     page made hundreds of reads.
 
     ${fourReads}
 
     ## Sizes
 
-    Computers count in powers of 2, and 2 to the power 10 is 1,024. That is
-    close enough to 1,000 for any estimate, so each step up in units is about
-    1,000 times the last.
+    Before you ask how fast a read is, ask how big the data is. Size decides
+    where data can live. Data that fits in a server's memory is fast to
+    read. Data that does not fit sits on a drive, at least 1,000 times
+    slower.
 
-    - 1 KB, a kilobyte, is about a thousand bytes. A short text post or a row of user data fits in 1 KB.
-    - 1 MB, a megabyte, is about a million bytes. A phone photo is a few MB, and a resized one is a few hundred KB.
+    The units go up in steps of about 1,000. Computers count in powers of 2,
+    so a kilobyte is really 1,024 bytes, but an estimate does not care about
+    the extra 24. Treat each step as 1,000 and you will never be far off.
+
+    - 1 KB, a kilobyte, is about a thousand bytes. A short post, or one user's row in a database, fits in 1 KB.
+    - 1 MB, a megabyte, is about a million bytes. A minute of compressed music is about 1 MB, and a photo from a phone camera is a few MB.
     - 1 GB, a gigabyte, is about a billion bytes. A server's memory holds tens or hundreds of GB.
     - 1 TB, a terabyte, is about a trillion bytes. One SSD holds a few TB.
-    - 1 PB, a petabyte, is about a thousand TB. Only large fleets of machines hold PB.
+    - 1 PB, a petabyte, is about a thousand TB. You only meet petabytes in large fleets of machines.
 
-    Multiply by powers of 10 and count the zeros. 10 million users with 1 KB
-    of profile each is 10,000,000 times 1,000 bytes. That is 10 to the power
-    10 bytes, or 10 GB, which fits in one server's memory.
+    The easy way to multiply these is to count zeros. A kilobyte has 3, a
+    megabyte 6, a gigabyte 9 and a terabyte 12. Try one before you read on.
+    An app has 10 million users, and each has about 1 KB of profile data.
+    Does it all fit in one server's memory?
+
+    10 million has 7 zeros, and 1 KB adds 3 more, so the total has 10
+    zeros. That is 10 GB. A server holds tens of GB in memory, so every
+    profile fits on one machine. It sounds like a job for a cluster, but
+    the number says one server is enough.
 
     ${profiles}
 
@@ -259,9 +270,9 @@ export default defineLesson({
 
     ## How long things take
 
-    Times use 3 small units. A nanosecond, ns, is a billionth of a second. A
-    microsecond, µs, is a thousand ns. A millisecond, ms, is a thousand µs.
-    These 5 times cover most designs. All of them are rough.
+    Times need 3 small units. A millisecond, ms, is a thousandth of a
+    second. A microsecond, µs, is a thousandth of a millisecond, and a
+    nanosecond, ns, is a thousandth of a microsecond. These 5 times cover most designs.
 
     - Reading memory takes about 100 ns.
     - A random read from an SSD takes about 100 µs.
@@ -269,14 +280,24 @@ export default defineLesson({
     - A seek on a spinning disk takes about 10 ms.
     - A round trip between continents takes about 150 ms.
 
-    Walk the page through them.
+    Numbers this small are hard to feel, so stretch them. Slow everything
+    down until a memory read takes 1 second. An SSD read then takes about
+    17 minutes, and a trip to a machine in the same data center takes
+    nearly an hour and a half. A disk seek takes more than a day. A round
+    trip to another continent takes about 17 days.
+
+    Your hardware will differ from these, and that is fine. An estimate
+    needs the right power of 10, not the right digit.
+
+    Now walk the small app's page through them.
     ${cue("local", "The server reads its own memory in about 100 ns")}.
     ${cue("cache", "The cache also reads memory, but the trip to it takes about 0.5 ms")}.
     ${cue("ssd", "The database adds an SSD read of about 0.1 ms to the same trip")}.
     ${cue("far", "The file on another continent takes about 150 ms")}, and
     ${cue("reply", "the page goes back after about 151 ms")}. The far read is
-    almost all of it. A faster SSD would save a tenth of a millisecond, so
-    it is the wrong read to work on.
+    almost all of it. A faster SSD would save a tenth of a millisecond out
+    of 151, which no user would notice. Moving the far file closer would
+    save almost the whole wait.
 
     ${fiveTimes}
 
