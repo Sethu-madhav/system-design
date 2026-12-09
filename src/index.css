@@ -1,18 +1,16 @@
+@import url("https://kevintngo.github.io/looseleaf/fonts/kevin-sans.css");
 @import "tailwindcss";
 @import "tw-animate-css";
-@import "@fontsource/ibm-plex-mono";
-@import "@fontsource/ibm-plex-mono/400-italic.css";
 @import "@fontsource/ibm-plex-mono/500.css";
-@import "@fontsource/ibm-plex-mono/600.css";
-@import "@fontsource/ibm-plex-mono/700.css";
+@import "@fontsource/ibm-plex-mono";
 @import "./styles/theme.css";
 
 @custom-variant dark (&:where(.dark, .dark *));
 
 @theme inline {
-    --font-hand: var(--font-mono);
-    --font-script: var(--font-mono);
-    --font-type: var(--font-mono);
+    --font-hand: "Kevin Sans Hand", "Kevin Sans", "Bradley Hand", cursive;
+    --font-script: "Kevin Sans Script", "Kevin Sans", "Bradley Hand", cursive;
+    --font-type: "Kevin Sans Type", "Kevin Sans", "Bradley Hand", cursive;
     --color-background: var(--background);
     --color-foreground: var(--foreground);
     --color-card: var(--card);
@@ -128,8 +126,8 @@
     --animate-peel: ll-peel var(--ll-dur-hover) var(--ll-ease-settle) both;
     --animate-wipe: ll-wipe var(--ll-dur-draw) var(--ll-ease-out) both;
     --animate-boil: ll-boil var(--ll-dur-boil) steps(3) infinite;
-    --font-sans: var(--font-mono);
-    --font-mono: "IBM Plex Mono", "SF Mono", "Inter", ui-monospace, Menlo, monospace;
+    --font-sans: var(--font-hand);
+    --font-mono: "IBM Plex Mono", ui-monospace, "SF Mono", Menlo, monospace;
     --ll-code-punct: var(--ll-code-punct);
     --ll-code-variable: var(--ll-code-variable);
     --ll-code-attr: var(--ll-code-attr);
@@ -357,11 +355,6 @@
 }
 
 :root {
-    --font-mono: "IBM Plex Mono", "SF Mono", "Inter", ui-monospace, Menlo, monospace;
-    --font-sans: var(--font-mono);
-    --font-hand: var(--font-mono);
-    --font-script: var(--font-mono);
-    --font-type: var(--font-mono);
     --ll-desk: #a8c8bb;
     --ll-desk-deep: #93b4a7;
     --ll-paper: #f8f5ee;
@@ -666,7 +659,7 @@
   body {
     background-color: var(--background);
     color: var(--foreground);
-    font-family: var(--font-sans);
+    font-family: var(--font-hand);
     font-size: 1.0625rem;
     line-height: 1.55;
     text-wrap: pretty;
@@ -1239,7 +1232,7 @@
     border-radius: 12px;
     background: var(--ll-slip);
     color: var(--ll-ink);
-    font-family: var(--font-sans);
+    font-family: var(--font-hand);
     box-shadow: 0 1px 0 rgb(var(--ll-shade) / calc(0.06 * var(--ll-shadow-k))),
       0 16px 32px -12px rgb(var(--ll-shade) / calc(0.4 * var(--ll-shadow-k)));
     max-block-size: min(22rem, 70vh);
