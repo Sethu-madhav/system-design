@@ -54,7 +54,12 @@ test("tracks in TRACKS order", () => {
     [key("e")]: draft("edge", 1),
   })
 
-  expect(c.tracks.map((track) => track.id)).toEqual(["foundations", "edge", "data"])
+  expect(c.tracks.map((track) => track.id)).toEqual(TRACKS.map((track) => track.id))
+  expect(c.tracks.filter((track) => track.lessons.length > 0).map((track) => track.id)).toEqual([
+    "foundations",
+    "edge",
+    "data",
+  ])
 })
 
 test("lessons sorted by order, fractions allowed", () => {
@@ -67,10 +72,11 @@ test("lessons sorted by order, fractions allowed", () => {
   expect(c.flat.map((lesson) => lesson.order)).toEqual([1, 2.5, 3])
 })
 
-test("empty tracks omitted", () => {
+test("empty tracks are kept with empty lesson lists", () => {
   const c = buildCurriculum({ [key("only")]: draft("cache", 1) })
-  expect(c.tracks).toHaveLength(1)
-  expect(c.tracks[0].id).toBe("cache")
+  expect(c.tracks).toHaveLength(TRACKS.length)
+  expect(c.tracks.find((track) => track.id === "cache")?.lessons).toHaveLength(1)
+  expect(c.tracks.find((track) => track.id === "foundations")?.lessons).toEqual([])
 })
 
 test("duplicate track+order throws", () => {
@@ -123,11 +129,10 @@ test("defineLesson throws with every quiz problem", () => {
   )
 })
 
-test("the real curriculum lists only the chapters that have lessons, in TRACKS order", () => {
-  const withLessons = TRACKS.filter((track) => curriculum.flat.some((lesson) => lesson.track === track.id))
-
-  expect(curriculum.tracks.map((track) => track.id)).toEqual(withLessons.map((track) => track.id))
-  expect(curriculum.tracks.every((track) => track.lessons.length > 0)).toBe(true)
+test("the real curriculum lists all 12 chapters in TRACKS order", () => {
+  expect(curriculum.tracks.map((track) => track.id)).toEqual(TRACKS.map((track) => track.id))
+  expect(curriculum.tracks.map((track) => track.title)).toEqual(TRACKS.map((track) => track.title))
+  expect(curriculum.tracks.every((track) => track.summary.length > 0)).toBe(true)
 })
 
 test("TRACKS lists the 12 chapters in reading order", () => {

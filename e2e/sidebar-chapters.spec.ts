@@ -29,3 +29,12 @@ test("clicking a chapter heading folds its lessons away and clicking again bring
   await heading.click()
   await expect(link).toBeVisible()
 })
+
+test("empty chapters appear in the sidebar marked coming soon", async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 900 })
+  await gotoReady(page, "/")
+  const emptyChapter = page.getByTestId("sidebar").locator('[data-testid="sidebar-chapter"][data-track="network"]')
+  await expect(emptyChapter.locator('[data-sidebar="group-label"]')).toHaveText(/^3\.\s*The path of a request$/)
+  await expect(emptyChapter.getByText("Coming soon", { exact: true })).toBeVisible()
+  await expect(emptyChapter.getByRole("button")).toHaveCount(0)
+})

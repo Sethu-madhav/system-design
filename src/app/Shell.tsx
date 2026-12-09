@@ -31,41 +31,51 @@ function LessonNav({ onNavigate }: { onNavigate?: () => void }) {
   const route = useRoute()
   const { status } = useProgress()
   return (
-    <Sidebar collapsible="none" className="w-full">
+    <Sidebar collapsible="none" className="min-h-0 w-full flex-1">
       <SidebarContent>
-        {curriculum.tracks.map((track, index) => (
-          <Collapsible key={track.id} defaultOpen asChild>
-          <SidebarGroup data-testid="sidebar-chapter" data-track={track.id}>
-            <SidebarGroupLabel asChild className="h-auto w-full gap-2 border-b-2 border-ink-you/40 bg-ink-you/10 py-1.5 text-start font-script text-xl font-bold tracking-normal text-ink-you">
-              <CollapsibleTrigger>
+        {curriculum.tracks.map((track, index) =>
+          track.lessons.length > 0 ? (
+            <Collapsible key={track.id} defaultOpen asChild>
+              <SidebarGroup data-testid="sidebar-chapter" data-track={track.id}>
+                <SidebarGroupLabel asChild className="h-auto w-full gap-2 border-b-2 border-ink-you/40 bg-ink-you/10 py-1.5 text-start font-script text-xl font-bold tracking-normal text-ink-you">
+                  <CollapsibleTrigger>
+                    <span className="tabular-nums">{index + 1}.</span>
+                    <span>{track.title}</span>
+                    <CollapsibleIndicator className="ms-auto" />
+                  </CollapsibleTrigger>
+                </SidebarGroupLabel>
+                <CollapsibleContent>
+                  <SidebarMenu>
+                    {track.lessons.map((lesson) => {
+                      const lessonStatus = status(lesson.slug)
+                      const mark = STATUS_MARK[lessonStatus]
+                      return (
+                        <SidebarMenuItem key={lesson.slug}>
+                          <SidebarMenuButton asChild className="h-auto min-h-8" isActive={route.name === "lesson" && route.slug === lesson.slug}>
+                            <a href={href({ name: "lesson", slug: lesson.slug })} onClick={onNavigate}>
+                              {lesson.title}
+                              <span data-testid="lesson-status" data-slug={lesson.slug} data-status={lessonStatus} className="ms-auto">
+                                <Icon name={mark.icon} size={16} label={mark.label} />
+                              </span>
+                            </a>
+                          </SidebarMenuButton>
+                        </SidebarMenuItem>
+                      )
+                    })}
+                  </SidebarMenu>
+                </CollapsibleContent>
+              </SidebarGroup>
+            </Collapsible>
+          ) : (
+            <SidebarGroup key={track.id} data-testid="sidebar-chapter" data-track={track.id} data-empty="true">
+              <SidebarGroupLabel className="h-auto w-full gap-2 border-b-2 border-ink-muted/30 bg-ink-muted/10 py-1.5 text-start font-script text-xl font-bold tracking-normal text-ink-muted">
                 <span className="tabular-nums">{index + 1}.</span>
                 <span>{track.title}</span>
-                <CollapsibleIndicator className="ms-auto" />
-              </CollapsibleTrigger>
-            </SidebarGroupLabel>
-            <CollapsibleContent>
-            <SidebarMenu>
-              {track.lessons.map((lesson) => {
-                const lessonStatus = status(lesson.slug)
-                const mark = STATUS_MARK[lessonStatus]
-                return (
-                  <SidebarMenuItem key={lesson.slug}>
-                    <SidebarMenuButton asChild className="h-auto min-h-8" isActive={route.name === "lesson" && route.slug === lesson.slug}>
-                      <a href={href({ name: "lesson", slug: lesson.slug })} onClick={onNavigate}>
-                        {lesson.title}
-                        <span data-testid="lesson-status" data-slug={lesson.slug} data-status={lessonStatus} className="ms-auto">
-                          <Icon name={mark.icon} size={16} label={mark.label} />
-                        </span>
-                      </a>
-                    </SidebarMenuButton>
-                  </SidebarMenuItem>
-                )
-              })}
-            </SidebarMenu>
-            </CollapsibleContent>
-          </SidebarGroup>
-          </Collapsible>
-        ))}
+              </SidebarGroupLabel>
+              <p className="px-2 pt-1 font-hand text-sm text-pencil-text">Coming soon</p>
+            </SidebarGroup>
+          ),
+        )}
       </SidebarContent>
     </Sidebar>
   )
