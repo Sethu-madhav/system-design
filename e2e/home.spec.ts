@@ -38,7 +38,11 @@ test("home lists all 12 numbered chapters and lets each chapter collapse and exp
   const emptyTrack = page.locator('[data-testid="track"][data-track="network"]')
   const emptyToggle = emptyTrack.getByTestId("chapter-toggle")
   await expect(emptyToggle).toHaveAttribute("aria-expanded", "false")
-  await expect(emptyToggle).toContainText("Coming soon")
+  await expect(emptyToggle).toContainText("Coming soon · 5 lessons")
+  await expect(edgeToggle).toContainText("1 of 4 ready")
+  await expect(page.getByTestId("course-size")).toHaveText(
+    `${curriculum.tracks.length} chapters · ${curriculum.flat.length} of ${curriculum.planned} lessons ready`,
+  )
   await emptyToggle.click()
   await expect(emptyToggle).toHaveAttribute("aria-expanded", "true")
   await expect(emptyTrack.getByText("Lessons for this chapter are coming soon.", { exact: true })).toBeVisible()

@@ -60,7 +60,9 @@ export function HomePage() {
       <section data-testid="progress-summary" className="space-y-4">
         <div className="flex flex-wrap items-baseline justify-between gap-2">
           <p data-testid="progress-count" className="font-hand text-base">{summary.done} of {summary.total} lessons done</p>
-          <p className="font-hand text-sm text-pencil-text">{curriculum.tracks.length} chapters</p>
+          <p data-testid="course-size" className="font-hand text-sm text-pencil-text">
+            {curriculum.tracks.length} chapters · {curriculum.flat.length} of {curriculum.planned} lessons ready
+          </p>
         </div>
         <Progress value={summary.done} max={summary.total} aria-label="Lessons done" />
         {summary.nextSlug !== undefined ? (
@@ -101,11 +103,12 @@ export function HomePage() {
           {curriculum.tracks.map((track, index) => {
             const hasLessons = track.lessons.length > 0
             const doneInTrack = track.lessons.filter((lesson) => status(lesson.slug) === "done").length
+            const ready = `${track.lessons.length} of ${track.planned} ready`
             const meta = hasLessons
               ? doneInTrack > 0
-                ? `${doneInTrack}/${track.lessons.length} done`
-                : `${track.lessons.length} ${track.lessons.length === 1 ? "lesson" : "lessons"}`
-              : "Coming soon"
+                ? `${doneInTrack} done · ${ready}`
+                : ready
+              : `Coming soon · ${track.planned} ${track.planned === 1 ? "lesson" : "lessons"}`
 
             return (
               <Collapsible

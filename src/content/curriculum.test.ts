@@ -1,3 +1,4 @@
+import { readFileSync } from "node:fs"
 import { expect, test } from "vitest"
 import { defineLesson, defineScene, md } from "./author"
 import { buildCurriculum, neighbors, TRACKS, type TrackId } from "./curriculum"
@@ -87,6 +88,24 @@ test("duplicate track+order throws", () => {
     })
 
   expect(c).toThrow("one and two share order 2 in track edge")
+})
+
+test("planned counts match the lesson headings in docs/curriculum.md", () => {
+  const markdown = readFileSync("docs/curriculum.md", "utf8")
+  const perChapter = TRACKS.map(
+    (_, index) => markdown.match(new RegExp(`^### ${index + 1}\\.\\d+ `, "gm"))?.length ?? 0,
+  )
+
+  expect(TRACKS.map((track) => track.planned)).toEqual(perChapter)
+  expect(curriculum.planned).toBe(perChapter.reduce((sum, count) => sum + count, 0))
+})
+
+test("a track with more lessons than planned throws", () => {
+  const lessons = Object.fromEntries(
+    Array.from({ length: 4 }, (_, index) => [key(`s${index}`), draft("security", index + 1)]),
+  )
+
+  expect(() => buildCurriculum(lessons)).toThrow("track security has 4 lessons but plans 3")
 })
 
 test("neighbors cross track boundaries", () => {
