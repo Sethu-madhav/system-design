@@ -27,12 +27,24 @@ const STATUS_MARK: Record<LessonStatus, { icon: string; label: string }> = {
   done: { icon: "circle-check", label: "Done" },
 }
 
+function ChapterCount({ ready, planned, className }: { ready: number; planned: number; className?: string }) {
+  return (
+    <span data-testid="chapter-count" className={`shrink-0 font-hand text-sm font-normal tabular-nums ${className ?? ""}`}>
+      {ready}/{planned}
+      <span className="sr-only"> lessons ready</span>
+    </span>
+  )
+}
+
 function LessonNav({ onNavigate }: { onNavigate?: () => void }) {
   const route = useRoute()
   const { status } = useProgress()
   return (
     <Sidebar collapsible="none" className="min-h-0 w-full flex-1">
       <SidebarContent>
+        <p data-testid="sidebar-total" className="px-2 pt-2 font-hand text-sm text-ink">
+          {curriculum.flat.length} of {curriculum.planned} lessons ready
+        </p>
         {curriculum.tracks.map((track, index) =>
           track.lessons.length > 0 ? (
             <Collapsible key={track.id} defaultOpen asChild>
@@ -41,7 +53,8 @@ function LessonNav({ onNavigate }: { onNavigate?: () => void }) {
                   <CollapsibleTrigger>
                     <span className="tabular-nums">{index + 1}.</span>
                     <span>{track.title}</span>
-                    <CollapsibleIndicator className="ms-auto" />
+                    <ChapterCount ready={track.lessons.length} planned={track.planned} className="ms-auto" />
+                    <CollapsibleIndicator />
                   </CollapsibleTrigger>
                 </SidebarGroupLabel>
                 <CollapsibleContent>
@@ -71,6 +84,7 @@ function LessonNav({ onNavigate }: { onNavigate?: () => void }) {
               <SidebarGroupLabel className="h-auto w-full gap-2 border-b-2 border-ink-muted/30 bg-ink-muted/10 py-1.5 text-start font-script text-xl font-bold tracking-normal text-ink-muted">
                 <span className="tabular-nums">{index + 1}.</span>
                 <span>{track.title}</span>
+                <ChapterCount ready={0} planned={track.planned} className="ms-auto" />
               </SidebarGroupLabel>
               <p className="px-2 pt-1 font-hand text-sm text-pencil-text">Coming soon</p>
             </SidebarGroup>
