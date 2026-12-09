@@ -14,3 +14,18 @@ test("sidebar chapter headings are numbered and larger than the lesson titles un
     sidebar.locator(selector).first().evaluate((el) => Number.parseFloat(getComputedStyle(el).fontSize))
   expect(await size('[data-sidebar="group-label"]')).toBeGreaterThan(await size('[data-sidebar="menu-button"]'))
 })
+
+test("clicking a chapter heading folds its lessons away and clicking again brings them back", async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 900 })
+  await gotoReady(page, "/#/learn/latency-and-throughput")
+  const chapter = page.getByTestId("sidebar").locator('[data-testid="sidebar-chapter"][data-track="edge"]')
+  const heading = chapter.locator('[data-sidebar="group-label"]')
+  const link = chapter.getByRole("link", { name: "Load balancer" })
+  await expect(heading).toHaveAttribute("aria-expanded", "true")
+  await expect(link).toBeVisible()
+  await heading.click()
+  await expect(heading).toHaveAttribute("aria-expanded", "false")
+  await expect(link).toBeHidden()
+  await heading.click()
+  await expect(link).toBeVisible()
+})

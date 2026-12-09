@@ -18,6 +18,7 @@ import {
   SidebarMenuItem,
   SidebarProvider,
 } from "@/components/ui/sidebar"
+import { Collapsible, CollapsibleContent, CollapsibleIndicator, CollapsibleTrigger } from "@/components/ui/collapsible"
 import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetTrigger } from "@/components/ui/sheet"
 
 const STATUS_MARK: Record<LessonStatus, { icon: string; label: string }> = {
@@ -33,11 +34,16 @@ function LessonNav({ onNavigate }: { onNavigate?: () => void }) {
     <Sidebar collapsible="none" className="w-full">
       <SidebarContent>
         {curriculum.tracks.map((track, index) => (
-          <SidebarGroup key={track.id}>
-            <SidebarGroupLabel className="h-auto gap-2 border-b-2 border-ink-you/40 bg-ink-you/10 py-1.5 font-script text-xl font-bold tracking-normal text-ink-you">
-              <span className="tabular-nums">{index + 1}.</span>
-              {track.title}
+          <Collapsible key={track.id} defaultOpen asChild>
+          <SidebarGroup data-testid="sidebar-chapter" data-track={track.id}>
+            <SidebarGroupLabel asChild className="h-auto w-full gap-2 border-b-2 border-ink-you/40 bg-ink-you/10 py-1.5 text-start font-script text-xl font-bold tracking-normal text-ink-you">
+              <CollapsibleTrigger>
+                <span className="tabular-nums">{index + 1}.</span>
+                <span>{track.title}</span>
+                <CollapsibleIndicator className="ms-auto" />
+              </CollapsibleTrigger>
             </SidebarGroupLabel>
+            <CollapsibleContent>
             <SidebarMenu>
               {track.lessons.map((lesson) => {
                 const lessonStatus = status(lesson.slug)
@@ -56,7 +62,9 @@ function LessonNav({ onNavigate }: { onNavigate?: () => void }) {
                 )
               })}
             </SidebarMenu>
+            </CollapsibleContent>
           </SidebarGroup>
+          </Collapsible>
         ))}
       </SidebarContent>
     </Sidebar>
