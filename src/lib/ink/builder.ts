@@ -261,7 +261,7 @@ export class Ink {
   }
 
   text(x: number, y: number, s: string, o: { size: number; fill?: PaintKey; font?: string; anchor?: 'start' | 'middle' | 'end'; weight?: number } = { size: 16 }): void {
-    const attrs = `x="${n(x)}" y="${n(y)}" font-size="${n(o.size)}" fill="${paint(o.fill ?? 'ink')}" font-family="${esc(o.font ?? 'var(--font-hand, cursive)')}"` +
+    const attrs = `x="${n(x)}" y="${n(y)}" font-size="${n(o.size)}" fill="${paint(o.fill ?? 'ink')}" font-family="${esc(o.font ?? 'var(--font-mono, monospace)')}"` +
       (o.anchor ? ` text-anchor="${o.anchor}"` : '') + (o.weight ? ` font-weight="${o.weight}"` : '')
     this.raw(`<text ${attrs}>${esc(s)}</text>`, 'text')
   }
