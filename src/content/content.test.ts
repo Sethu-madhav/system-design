@@ -1,5 +1,5 @@
 import { describe, expect, test } from "vitest"
-import { curriculum } from "./index"
+import { curriculum, displayOrder } from "./index"
 import { SOURCES } from "./sources"
 import { lintLayout } from "@/scene/layout"
 
@@ -36,3 +36,25 @@ describe.each(curriculum.flat.map((lesson) => [lesson.slug, lesson] as const))(
     })
   },
 )
+
+test("quiz options are shuffled so the right answer is not always in one spot", () => {
+  const counts = new Map<number, number>()
+  let total = 0
+
+  for (const lesson of curriculum.flat) {
+    const spots = new Set<number>()
+
+    lesson.quiz.forEach((question, index) => {
+      if (question.kind !== "choice") return
+      const order = displayOrder(lesson.slug, index, question)
+      const spot = order.findIndex((optionIndex) => question.options[optionIndex]?.correct === true)
+      spots.add(spot)
+      counts.set(spot, (counts.get(spot) ?? 0) + 1)
+      total += 1
+    })
+
+    expect(spots.size, lesson.slug).toBeGreaterThan(1)
+  }
+
+  for (const count of counts.values()) expect(count / total).toBeLessThan(0.5)
+})
