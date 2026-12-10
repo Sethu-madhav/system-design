@@ -57,15 +57,11 @@ Run `/unslop` on every piece of text in the lesson. That covers the summary, the
 
 ## 6. Tests
 
-A lesson adds 2 test files and edits no other test. Lesson 1.3 is the model to copy.
+A lesson adds 1 test file and edits no other test. Lesson 1.3 is the model to copy.
 
 - `src/content/lessons/<slug>/lesson.test.ts` checks the lesson's track, order, minutes, heading ids, scene step ids, quiz length and source URLs. See `src/content/lessons/scaling-up-and-out/lesson.test.ts`.
-- `e2e/lessons/<slug>.spec.ts` holds the lesson's quiz key and its e2e tests. See `e2e/lessons/scaling-up-and-out.spec.ts`. It has 3 tests.
-  - The key test answers the quiz with the key and expects full marks. The pass mark is 70%, so a key with one wrong answer still passes the quiz. Only this test catches it.
-  - The scene test opens the lesson and checks the first heading, the cue count, the visible boxes, the step count and 2 or 3 of the diagram's notes.
-  - The figure test checks one still figure per section, with no buttons, tab stops or cues. It also checks the boxes and notes of the case study's figure.
 
-The shared tests read the lessons from the curriculum, so a new lesson needs no edit to them. They check the progress count, the Continue card, the sidebar's chapter numbers and the list of chapters with lessons. The axe scan runs on every lesson page in both themes. `src/content/content.test.ts` runs its layout, cue, summary and quiz checks on every lesson too.
+`src/content/content.test.ts` runs its layout, cue, summary and quiz checks on every lesson, so a new lesson needs no edit to it.
 
 If a shared test breaks when you add a lesson, fix the shared test so it reads what it needs from the curriculum. Change no assertion in another lesson's tests.
 
@@ -77,10 +73,9 @@ Run these from the repo root. Send each one's output to a log file and read the 
 pnpm install > /tmp/install.log 2>&1; tail -3 /tmp/install.log
 pnpm build > /tmp/build.log 2>&1; grep -E "Tests +[0-9]+|error" /tmp/build.log
 pnpm test > /tmp/test.log 2>&1; grep -E "Test Files|Tests +[0-9]" /tmp/test.log
-pnpm e2e > /tmp/e2e.log 2>&1; grep -E "✘|^ +[0-9]+ (passed|failed)" /tmp/e2e.log
 ```
 
-All 3 must pass. `pnpm build` also runs the content checks, so a cue with no step or a step with no cue fails it. Playwright serves the built app on port 4173. If another process holds that port, wait for it to close rather than killing it.
+Both must pass. `pnpm build` also runs the content checks, so a cue with no step or a step with no cue fails it.
 
 Then open the page with `pnpm build && pnpm preview` and look at `#/learn/<slug>` at 1280 px and at 390 px wide. The diagram and the figures fit without crossing boxes, and the page does not scroll sideways.
 

@@ -13,10 +13,6 @@ dist-ssr
 *.local
 *.tsbuildinfo
 
-# Test output
-test-results
-playwright-report
-
 # Editor directories and files
 .vscode/*
 !.vscode/extensions.json
