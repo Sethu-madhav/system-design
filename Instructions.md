@@ -33,3 +33,11 @@
 - Any agent that writes or edits `docs/curriculum.md`, a chapter, or lesson text, scenes and quizzes (in a spec under `docs/steps/` or in `src/content/lessons/`) must apply the unslop skill to that text before handing it back.
 - Read `.agents/skills/unslop/SKILL.md` in full first. In Claude Code, run `/unslop` on the draft. In OpenCode, load the `unslop` skill.
 - Check every rule in the skill against the draft and rewrite until none apply. Rule 13 (no em dashes) and rule 17 (sentence case headings) apply to every heading, quiz question and answer.
+
+## Git branches and worktrees
+
+- Keep `main` as the only long-lived branch. Do all work on short-lived branches or worktrees and merge via pull requests.
+- Never delete or force-push `main`.
+- GitHub deletes the remote source branch automatically when a PR merges (`deleteBranchOnMerge: true`). Keep local `fetch.prune = true` so stale remote-tracking refs are pruned on fetch and pull.
+- After a PR is merged, remove its local worktree (if any), delete the local source branch with `git branch -d <branch>`, and run `git worktree prune`.
+- Before deleting locally, verify the worktree has no uncommitted changes and the branch is merged. Never remove the main workspace or `main`, and never force-delete unmerged work unless the user explicitly asks.
