@@ -93,17 +93,16 @@ const cascadeFailure = figure({
 ])
 
 const reviewPlan = figure({
-  users: { kind: "mobile", label: "12,000 req/s", at: [0, 1] },
-  lb: { kind: "lb", label: "Load balancer", at: [2, 1] },
-  pool: { kind: "service", label: "20 app servers", at: [4, 1] },
+  users: { kind: "mobile", label: "12,000 req/s", at: [0, 2] },
+  lb: { kind: "lb", label: "Load balancer", at: [2, 2] },
+  pool: { kind: "service", label: "20 servers, 60% busy", at: [4, 2] },
   cache: { kind: "cache", label: "150 GB cache", at: [6, 0] },
-  db: { kind: "db", label: "Database", at: [6, 2] },
+  db: { kind: "db", label: "Database", at: [6, 4] },
 }, "The photo app runs 20 app servers at 60% busy behind a load balancer, and a 150 GB cache keeps most reads off the database.", (s) => [
   s.send("users", "lb", "peak traffic"),
   s.send("lb", "pool", "600/s each"),
   s.send("pool", "cache", "80% hits", "data"),
   s.send("pool", "db", "20% misses"),
-  s.note("pool", "60% busy"),
   s.note("cache", "9,600 reads/s"),
   s.note("db", "2,400 reads/s"),
 ])
@@ -268,8 +267,8 @@ export default defineLesson({
     speed so you can pass a truck or climb a hill without redlining the
     engine. Servers need that same spare room, called headroom.
 
-    Most teams size a fleet so machines run at 50% to 70% of their tested
-    limit during peak.
+    A common habit is to size a fleet so machines run at 50% to 70% of
+    their tested limit during peak.
     ${cue("busy", "Each server stays around 60% busy at peak")}, which
     leaves 40% free for sudden spikes or a lost neighbor.
 
@@ -362,9 +361,10 @@ export default defineLesson({
 
     Peak traffic split across four regions. North America sent 1,430 queries
     per second, Europe and Africa sent 1,400, Asia and Australia sent 350,
-    and South America sent 290. Applying N+2 per region gave 17 tasks in the
-    USA, 16 in Europe, and 6 in Asia. The bigger regions spread their tasks
-    over two or three clusters for extra safety.
+    and South America sent 290. With two spares in each region, the USA got
+    17 tasks, Europe got 16, and Asia got 6. The two big regions also split
+    their tasks across a few separate clusters, so losing one cluster still
+    leaves the region serving.
 
     South America got 4 tasks instead of 5, which is N+1 instead of N+2. The
     book accepted a small risk of slower answers because global load
