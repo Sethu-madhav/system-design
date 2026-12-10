@@ -64,7 +64,6 @@ const haystackSystem = figure({
 }, "Facebook's Haystack serves popular photos from a CDN and uses a 10-byte memory index so older photos need at most one disk read.", (s) => [
   s.send("browser", "cdn", "hot photo"),
   s.send("browser", "web", "long tail"),
-  s.send("web", "store", "read"),
   s.send("store", "index", "10 B lookup"),
   s.send("store", "web", "1 disk read", "data"),
   s.note("cdn", "popular hits"),
@@ -80,7 +79,6 @@ const storageFailure = figure({
 }, "When one disk fails, the app server reads from a healthy replica so users lose no photos.", (s) => [
   s.down("dead"),
   s.send("client", "server", "GET /photo"),
-  s.send("server", "replica", "read copy"),
   s.send("replica", "server", "photo", "data"),
   s.note("dead", "disk failed"),
   s.note("replica", "intact copy"),
@@ -253,17 +251,17 @@ export default defineLesson({
     users' photos. Lesson 1.4 covered replicas, which store copies on
     separate machines so a dead disk loses nothing.
 
-    Those copies multiply the storage you buy. Most clusters keep 3 copies
-    of every byte, so you multiply your raw total by 3.
+    Those copies multiply the storage you buy. Three copies is a common
+    choice, so you multiply your raw total by 3.
     ${cue("replicate", "Every write spreads across replicas so one dead disk loses no data")}.
 
     Check that rough math for the photo app. Roughly 365 TB a year times 3
     copies equals 1,095 TB, or roughly 1.1 PB a year. Leaving free space so
     disks stay well below 100% full raises the hardware total even further.
 
-    Think of packing dishes to move house. Padding takes space inside every
-    box, so you buy more boxes than the plates alone need. Skipping replicas
-    in your math leaves your plan three times too small.
+    It works like backing up family photos to two extra drives. You now own
+    three drives full of the same pictures. Skipping replicas in your math
+    leaves your plan three times too small.
 
     ${replicationFactor}
 
@@ -309,7 +307,7 @@ export default defineLesson({
 
     Start with uploads. Users send roughly 1 TB a day. Divide 1 TB by 86,400
     seconds, as lesson 2.2 did, to get roughly 12 MB per second on average.
-    One office internet link handles 12 MB/s.
+    That is about 96 Mbit/s, close to a plain office internet line.
 
     Now check outgoing feeds. Lesson 2.2 showed the photo app averages about
     2,300 feed reads per second with a 5x evening peak. Suppose each feed
@@ -352,11 +350,11 @@ export default defineLesson({
     storage machines because caching every photo on a CDN cost too much.
 
     Facebook's earlier design stored each photo as its own file on network
-    storage appliances running NAS over NFS. With thousands of files in one
+    attached storage (NAS) appliances, mounted over NFS. With thousands of files in one
     directory, reading a photo often took more than 10 disk reads. Smaller
     directories cut that to about 3 reads, one for the directory, one for
-    the file metadata record, an inode, and one for the photo. Disks spent
-    two thirds of their work on metadata.
+    the file metadata record, an inode, and one for the photo. So two of
+    every three disk reads went to metadata, not to photos.
 
     Haystack packed many photos into a few huge files and kept a small index
     in memory. That index uses about 10 bytes per photo, or 40 bytes for all
