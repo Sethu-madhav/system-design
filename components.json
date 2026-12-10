@@ -17,8 +17,5 @@
     "ui": "@/components/ui",
     "lib": "@/lib",
     "hooks": "@/hooks"
-  },
-  "registries": {
-    "@looseleaf": "https://kevintngo.github.io/looseleaf/r/{name}.json"
   }
 }

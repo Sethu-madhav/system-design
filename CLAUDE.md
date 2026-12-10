@@ -4,9 +4,7 @@
 
 ## Looseleaf UI
 
-- Docs and component catalog: https://kevintngo.github.io/looseleaf
-- Registry (from `components.json`): `https://kevintngo.github.io/looseleaf/r/{name}.json`
-- Check the docs for a component's name and usage before adding it with `pnpm dlx shadcn@latest add @looseleaf/<name> -y`.
+- Components and ink helpers are checked into `src/components/ui/` and `src/lib/ink/`.
 
 ## pstack
 

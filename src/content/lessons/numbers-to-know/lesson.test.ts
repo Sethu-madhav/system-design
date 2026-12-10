@@ -25,7 +25,6 @@ test("the real curriculum holds the numbers-to-know lesson", () => {
     "https://github.com/donnemartin/system-design-primer#latency-numbers-every-programmer-should-know",
     "https://www.cs.cornell.edu/projects/ladis2009/talks/dean-keynote-ladis2009.pdf",
     "https://gist.github.com/jboner/2841832",
-    "https://colin-scott.github.io/personal_website/research/interactive_latency.html",
     "https://www.usenix.org/conference/nsdi13/technical-sessions/presentation/nishtala",
   ])
 })

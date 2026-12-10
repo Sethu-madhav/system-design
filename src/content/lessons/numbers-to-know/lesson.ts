@@ -210,11 +210,6 @@ export default defineLesson({
     },
     {
       use: "link",
-      title: "Colin Scott: Latency numbers by year",
-      url: "https://colin-scott.github.io/personal_website/research/interactive_latency.html",
-    },
-    {
-      use: "link",
       title: "Rajesh Nishtala and others: Scaling memcache at Facebook",
       url: "https://www.usenix.org/conference/nsdi13/technical-sessions/presentation/nishtala",
     },
