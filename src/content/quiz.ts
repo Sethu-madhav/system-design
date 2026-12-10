@@ -107,7 +107,7 @@ export function checkQuiz(quiz: Quiz): readonly string[] {
   return problems
 }
 
-export function shuffledOrder(n: number, seed: string): readonly number[] {
+export function seededShuffle(n: number, seed: string): readonly number[] {
   let h = 2166136261
 
   for (let i = 0; i < seed.length; i += 1) {
@@ -126,9 +126,19 @@ export function shuffledOrder(n: number, seed: string): readonly number[] {
     order[j] = swap
   }
 
+  return order
+}
+
+export function shuffledOrder(n: number, seed: string): readonly number[] {
+  const order = seededShuffle(n, seed)
+
   if (n >= 2 && order.every((value, index) => value === index)) {
     return [...order.slice(1), order[0]]
   }
 
   return order
+}
+
+export function displayOrder(slug: string, index: number, question: Question): readonly number[] {
+  return question.kind === "order" ? [] : seededShuffle(question.options.length, `${slug}:${index}`)
 }

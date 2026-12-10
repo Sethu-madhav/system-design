@@ -1,5 +1,5 @@
 import { expect, test } from "vitest"
-import { checkQuiz, grade, PASS_RATIO, shuffledOrder, type Question } from "./quiz"
+import { checkQuiz, grade, PASS_RATIO, seededShuffle, shuffledOrder, type Question } from "./quiz"
 
 const goodChoice: Question = {
   kind: "choice",
@@ -219,4 +219,17 @@ test("grade is pure (same input twice equal)", () => {
   ])
 
   expect(grade(quiz, answers)).toEqual(grade(quiz, answers))
+})
+
+test("seededShuffle is a deterministic permutation that can keep the original order", () => {
+  for (const n of [0, 1, 2, 3, 5, 8]) {
+    for (const seed of ["a", "b", "load-balancer:3"]) {
+      const order = seededShuffle(n, seed)
+      expect([...order].sort((a, b) => a - b)).toEqual(Array.from({ length: n }, (_, i) => i))
+      expect(seededShuffle(n, seed)).toEqual(order)
+    }
+  }
+
+  const seeds = Array.from({ length: 50 }, (_, i) => `s${i}`)
+  expect(seeds.some((seed) => seededShuffle(3, seed).every((value, index) => value === index))).toBe(true)
 })

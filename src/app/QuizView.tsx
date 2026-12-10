@@ -6,7 +6,7 @@ import { Confetti } from "@/components/ui/confetti"
 import { Progress } from "@/components/ui/progress"
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group"
 import { H2 } from "@/components/ui/typography"
-import { grade, shuffledOrder, type Answer, type Question, type Quiz, type QuizResult } from "@/content"
+import { displayOrder, grade, shuffledOrder, type Answer, type Option, type Question, type Quiz, type QuizResult } from "@/content"
 import { useSceneCue } from "@/scene"
 import { useProgress } from "@/progress"
 
@@ -32,15 +32,22 @@ function ShowMe({ step }: { step: string }) {
 function QuestionInput({
   question,
   answer,
+  optionOrder,
   onAnswer,
   onMove,
 }: {
   question: Question
   answer: Answer | null
+  optionOrder: readonly number[]
   onAnswer: (answer: Answer | null) => void
   onMove: (from: number, to: number) => void
 }) {
   const id = `quiz-${useId()}`
+  const options: readonly Option[] = question.kind === "order" ? [] : question.options
+  const shown = optionOrder.flatMap((index) => {
+    const option = options[index]
+    return option ? [{ option, index }] : []
+  })
 
   return (
     <fieldset data-testid="quiz-question" data-kind={question.kind} className="space-y-4">
@@ -50,7 +57,7 @@ function QuestionInput({
           value={typeof answer === "number" ? String(answer) : ""}
           onValueChange={(value) => onAnswer(Number(value))}
         >
-          {question.options.map((option, index) => (
+          {shown.map(({ option, index }) => (
             <div key={option.text} className="flex items-center gap-3">
               <RadioGroupItem value={String(index)} id={`${id}-${index}`} />
               <label htmlFor={`${id}-${index}`} className="font-hand text-base">{option.text}</label>
@@ -60,7 +67,7 @@ function QuestionInput({
       ) : null}
       {question.kind === "multi" ? (
         <div className="grid gap-3">
-          {question.options.map((option, index) => {
+          {shown.map(({ option, index }) => {
             const selected = answer !== null && typeof answer !== "number" ? answer : []
             return (
               <div key={option.text} className="flex items-center gap-3">
@@ -201,6 +208,7 @@ export function QuizView({ slug, quiz }: { slug: string; quiz: Quiz }) {
             key={state.index}
             question={question}
             answer={answer}
+            optionOrder={displayOrder(slug, state.index, question)}
             onAnswer={(next) => updateAnswer(state.index, next)}
             onMove={(from, to) => moveOrderItem(state.index, from, to)}
           />
