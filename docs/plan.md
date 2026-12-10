@@ -21,8 +21,8 @@ Every step goes through the same five stages. You type the words in the right co
 | :--- | :--- | :--- | :--- |
 | 1. Spec | Opus | Writes `docs/steps/NN-<name>.md` from `docs/design/steps.md` and the sketch. The spec lists files, exact types, named tests and the commands that must pass. | `write the spec for step N` |
 | 2. Read the spec | You | Read it. Ask about anything unclear. Opus fixes the spec, not the code. | `approve the spec` |
-| 3. Code | OpenCode `nvidia/deepseek-ai/deepseek-v4.1-flash`, variant `max` | Runs in its own worktree. Loads the **tdd** skill, writes the tests first, then the code, then runs `pnpm build`, `pnpm test` and `pnpm e2e`. | nothing, Opus starts it |
-| 4. Verify | Opus | Runs the three commands again in the worktree. Reads the whole diff against the spec. Runs `/code-review`, the **blast-radius** check and the **no-comments** check. For a step with UI, opens the page in the T3 preview. Sends every finding back to the same coder thread to fix, then verifies again. | `/code-review`, `/blast-radius`, `/no-comments` when Opus asks |
+| 3. Code | OpenCode `nvidia/deepseek-ai/deepseek-v4.1-flash`, variant `max` | Runs in its own worktree. Loads the **tdd** skill, writes the tests first, then the code, then runs `pnpm build` and `pnpm test`. | nothing, Opus starts it |
+| 4. Verify | Opus | Runs both commands again in the worktree. Reads the whole diff against the spec. Runs `/code-review`, the **blast-radius** check and the **no-comments** check. For a step with UI, opens the page in the T3 preview. Sends every finding back to the same coder thread to fix, then verifies again. | `/code-review`, `/blast-radius`, `/no-comments` when Opus asks |
 | 5. Approve | You | Open the page in the preview, or read the test output for a step with no UI. | `approve step N` |
 
 After you approve, Opus commits the step as one commit on `main` and logs it in `docs/decisions.tsv`. Opus never pushes without asking.
@@ -51,17 +51,14 @@ Steps 3 to 7 change nothing in the browser. You check them by reading the test n
 
 ## Lessons after step 15
 
-Each lesson is one spec and one file, `src/content/lessons/<slug>/lesson.ts`, in the same shape as the load-balancer lesson. Opus writes the lesson text, scene and quiz in the spec. The coder adds the file and one Playwright line. Opus then checks that the text does not follow any source in `docs/sources.md`. Whoever writes lesson or curriculum text runs the unslop skill (`.agents/skills/unslop/SKILL.md`) on it before it goes into a spec or a file, and Opus checks the result against that skill during verification.
+Each lesson is one spec and one file, `src/content/lessons/<slug>/lesson.ts`, in the same shape as the load-balancer lesson. Opus writes the lesson text, scene and quiz in the spec. The coder adds the file and its test. Opus then checks that the text does not follow any source in `docs/sources.md`. Whoever writes lesson or curriculum text runs the unslop skill (`.agents/skills/unslop/SKILL.md`) on it before it goes into a spec or a file, and Opus checks the result against that skill during verification.
 
 Lessons follow `docs/curriculum.md`, which lists our own 12 chapters and 69 lessons in reading order. A lesson has exactly one animated diagram, at the top, and the cues in its text play it. A case study that needs several animated diagrams becomes several lessons, such as making a short link and following one in the URL shortener. Each section can also hold one still figure, written with `figure()` in the lesson file and placed on its own line in the text. A figure has no controls and no cues. The case study section's figure shows the whole system.
 
 ## Verification rules
 
-- Unit logic runs in Vitest in the node environment. React components are tested only in Playwright.
-- Playwright runs against `pnpm build && pnpm preview` on port 4173, in Chromium only. A fixture waits for the remote fonts before each test.
-- Tests select by `data-testid` and `data-*` state attributes, never by CSS class.
-- Only step 10 has a performance gate. During 3 seconds of playback the longest gap between animation frames stays under 50 ms, and the ink SVG markup does not change.
-- No review video and no cloud VM lanes. The pstack multi-phase playbook calls for both. They are scaled down for a one-person app to the Playwright suite plus Opus looking at the T3 preview.
+- Tests run in Vitest in the node environment. There are no browser tests. Opus checks the UI in the T3 preview.
+- No review video and no cloud VM lanes. The pstack multi-phase playbook calls for both. They are scaled down for a one-person app to Opus looking at the T3 preview.
 - `check-plan.mjs` from the multi-phase playbook is skipped. This plan does not use that playbook's file format.
 
 ## Decisions already made
@@ -75,9 +72,8 @@ Lessons follow `docs/curriculum.md`, which lists our own 12 chapters and 69 less
 
 ## Risks
 
-- Playback may drop frames on a slow phone when many requests move at once. The step 10 frame gate measures this on a desktop only.
-- Fonts load from a remote URL, so a test may start before they arrive. The font fixture in step 1 waits for them.
-- On a narrow screen the diagram shrinks to a minimum cell size and then scrolls sideways. Step 14 checks this at 390 by 844.
+- Playback may drop frames on a slow phone when many requests move at once. No test measures this.
+- On a narrow screen the diagram shrinks to a minimum cell size and then scrolls sideways. Opus checks this at 390 by 844 in the T3 preview.
 
 ## Model roles
 

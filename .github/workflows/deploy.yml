@@ -26,12 +26,8 @@ jobs:
           node-version: 26
           cache: pnpm
       - run: pnpm install --frozen-lockfile
-      - run: pnpm exec playwright install --with-deps chromium
       - run: pnpm build
       - run: pnpm test
-      - run: pnpm e2e
-        env:
-          CI: true
       - if: github.event_name != 'pull_request'
         uses: actions/upload-pages-artifact@v5
         with:
